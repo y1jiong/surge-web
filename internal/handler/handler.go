@@ -13,6 +13,7 @@ import (
 	"errors"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -90,6 +91,16 @@ func (p *Proxy) ProxyAPI(w http.ResponseWriter, r *http.Request) {
 		p.Logger.Printf("proxy create request error: %v", err)
 		return
 	}
+
+	// Always identify this as a proxied request, even for a local browser.
+	// Surge v0.13.0 permits post-download command changes only from direct
+	// loopback requests. Omitting this header would bypass that restriction
+	// whenever surge-web connects to a local daemon. Never trust a supplied XFF.
+	peer, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil || peer == "" {
+		peer = "unknown"
+	}
+	req.Header.Set("X-Forwarded-For", peer)
 
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
