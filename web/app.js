@@ -910,3 +910,26 @@ hashRows.addEventListener('click', function(e) {
 });
 
 })();
+
+// Persist an explicit theme choice while keeping the OS preference as the default.
+(function initThemeToggle() {
+  var toggle = document.querySelector('#theme-toggle');
+  if (!toggle) return;
+  var icon = toggle.querySelector('.theme-icon');
+  var label = toggle.querySelector('.theme-label');
+  var stored = localStorage.getItem('surge-theme');
+  var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+  var theme = stored || (prefersLight ? 'light' : 'dark');
+  function apply(next) {
+    document.documentElement.setAttribute('data-theme', next);
+    icon.textContent = next === 'dark' ? '☾' : '☀';
+    label.textContent = next === 'dark' ? 'Dark' : 'Light';
+    toggle.setAttribute('aria-label', 'Switch to ' + (next === 'dark' ? 'light' : 'dark') + ' theme');
+  }
+  apply(theme);
+  toggle.addEventListener('click', function() {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('surge-theme', theme);
+    apply(theme);
+  });
+})();

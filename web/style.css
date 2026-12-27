@@ -221,9 +221,18 @@ header h1 {
 
 table {
   width: 100%;
+  min-width: 760px;
   border-collapse: collapse;
+  table-layout: fixed;
   font-size: 14px;
 }
+/* Keep the column geometry constant while live speed and ETA values change. */
+th:nth-child(1), td:nth-child(1) { width: 25%; }
+th:nth-child(2), td:nth-child(2) { width: 11%; }
+th:nth-child(3), td:nth-child(3) { width: 22%; }
+th:nth-child(4), td:nth-child(4) { width: 12%; }
+th:nth-child(5), td:nth-child(5) { width: 10%; }
+th:nth-child(6), td:nth-child(6) { width: 20%; }
 thead { border-bottom: 1px solid var(--border); }
 th {
   text-align: left;
@@ -295,11 +304,19 @@ tbody tr { border-bottom: 1px solid var(--border); }
 .speed { font-variant-numeric: tabular-nums; color: var(--accent); }
 .eta   { font-variant-numeric: tabular-nums; color: var(--text-muted); }
 .size  { font-variant-numeric: tabular-nums; color: var(--text-muted); white-space: nowrap; }
+.speed, .eta, .size {
+  white-space: nowrap;
+  font-feature-settings: "tnum";
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 .actions {
   display: flex;
   gap: 4px;
   align-items: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
 }
 .actions button {
   padding: 4px 10px;
@@ -552,3 +569,16 @@ tbody tr { border-bottom: 1px solid var(--border); }
   transition: border-color .2s;
 }
 .hash-copy:hover { border-color: var(--accent); }
+
+/* Small usability enhancements that preserve the original compact layout. */
+.header-tools { display:flex; align-items:center; gap:14px; }
+.theme-toggle { display:flex; align-items:center; gap:6px; padding:5px 9px; border:1px solid var(--border); border-radius:999px; background:var(--surface); color:var(--text-muted); font-size:12px; cursor:pointer; transition:all .2s; }
+.theme-toggle:hover { border-color:var(--accent); color:var(--accent); }
+.theme-icon { font-size:14px; line-height:1; }
+[data-theme="light"] { color-scheme:light; --bg:#ffffff; --surface:#f6f8fa; --inset:#eff2f5; --border:#d0d7de; --text:#1f2328; --text-muted:#59636e; --accent:#0969da; --accent-hover:#0550ae; --accent-soft:rgba(9,105,218,.08); --green:#1a7f37; --green-soft:rgba(26,127,55,.08); --red:#cf222e; --red-soft:rgba(207,34,46,.08); --yellow:#9a6700; --overlay:rgba(31,35,40,.45); --shadow-menu:0 8px 24px rgba(31,35,40,.15); --shadow-toast:0 4px 12px rgba(31,35,40,.15); --shadow-modal:0 8px 32px rgba(31,35,40,.2); }
+[data-theme="dark"] { color-scheme:dark; --bg:#0d1117; --surface:#161b22; --inset:#0d1117; --border:#30363d; --text:#c9d1d9; --text-muted:#8b949e; --accent:#58a6ff; --accent-hover:#79c0ff; --accent-soft:rgba(88,166,255,.1); --green:#3fb950; --green-soft:rgba(63,185,80,.05); --red:#f85149; --red-soft:rgba(248,81,73,.1); --yellow:#d2991d; --overlay:rgba(0,0,0,.6); --shadow-menu:0 8px 24px rgba(0,0,0,.45); --shadow-toast:0 4px 12px rgba(0,0,0,.3); --shadow-modal:0 8px 32px rgba(0,0,0,.4); }
+@media (max-width:560px) { .theme-label { display:none; } .header-tools { gap:8px; } }
+
+/* Keep menus outside the table's row from being clipped. The table's min-width
+   still lets the page scroll horizontally on narrow screens. */
+#list-section { overflow: visible; }
